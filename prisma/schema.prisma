@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  name         String
+  email        String     @unique
+  passwordHash String
+  phone        String?
+  createdAt    DateTime   @default(now())
+  cars         Car[]
+  favorites    Favorite[]
+  orders       Order[]
+}
+
+model Car {
+  id           Int        @id @default(autoincrement())
+  title        String
+  brand        String
+  model        String
+  year         Int
+  price        Int
+  mileage      Int
+  transmission String
+  fuel         String
+  city         String
+  description  String
+  status       String     @default("AVAILABLE")
+  createdAt    DateTime   @default(now())
+  sellerId     Int
+  seller       User       @relation(fields: [sellerId], references: [id])
+  images       CarImage[]
+  favorites    Favorite[]
+  orders       Order[]
+}
+
+model CarImage {
+  id    Int    @id @default(autoincrement())
+  url   String
+  carId Int
+  car   Car    @relation(fields: [carId], references: [id], onDelete: Cascade)
+}
+
+model Favorite {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  carId  Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  car    Car  @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, carId])
+}
+
+model Order {
+  id            Int      @id @default(autoincrement())
+  buyerId       Int
+  carId         Int
+  buyerName     String
+  phone         String
+  address       String
+  paymentMethod String
+  totalPrice    Int
+  status        String   @default("PENDING_PAYMENT")
+  createdAt     DateTime @default(now())
+  buyer         User     @relation(fields: [buyerId], references: [id])
+  car           Car      @relation(fields: [carId], references: [id])
+}

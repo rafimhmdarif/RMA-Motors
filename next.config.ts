@@ -1,12 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
-    agentFeedback: true,
+    // Batas default 1 MB terlalu kecil untuk upload foto (maks 4 foto x 3 MB).
+    serverActions: { bodySizeLimit: "15mb" },
   },
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {
