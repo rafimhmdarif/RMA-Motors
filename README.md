@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RMA Motors
 
-## Getting Started
+Marketplace jual beli mobil bekas berbasis web, dibangun dengan Next.js dan PostgreSQL.
 
-First, run the development server:
+**Demo online:** https://rma-motors.vercel.app
+
+> Proyek ini adalah **pembuatan ulang secara pribadi** dari proyek kelompok mata kuliah di Universitas Widyatama. Kode, desain, dan arsitekturnya saya tulis ulang dari awal dengan stack yang lebih modern. **Pembayaran bersifat simulasi (demo)**: tidak ada transaksi uang sungguhan.
+
+## Fitur
+
+- Landing page dengan pencarian cepat dan slider "Mobil Unggulan"
+- Daftar mobil dengan filter (kata kunci, merek, model, tahun minimal, transmisi) dan pengurutan
+- Halaman detail mobil dengan galeri foto (foto utama, thumbnail, navigasi panah)
+- Registrasi dan login (password di-hash, sesi memakai cookie httpOnly bertanda tangan)
+- Favorit mobil
+- Pasang iklan: tambah, edit, hapus, dan tandai terjual, dengan unggah hingga 4 foto
+- Checkout dan pesanan: mobil dikunci saat dipesan, pembayaran simulasi, pembatalan melepas kunci
+
+## Teknologi
+
+| Bagian | Teknologi |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Server Actions), React, TypeScript |
+| Styling | Tailwind CSS v4 |
+| Database | PostgreSQL (Neon) dengan Prisma ORM |
+| Penyimpanan foto | Vercel Blob (lokal: folder `public/uploads`) |
+| Autentikasi | Sesi buatan sendiri (HMAC + cookie httpOnly) dan bcryptjs |
+| Deploy | Vercel |
+
+## Detail teknis yang menarik
+
+- **Pemesanan aman dari rebutan:** mobil dikunci lewat transaksi database (`updateMany` dengan syarat status `AVAILABLE`), sehingga dua pembeli tidak bisa memesan mobil yang sama.
+- **Validasi unggah foto:** tipe file dicek lewat *magic bytes* (JPG/PNG/WebP), bukan sekadar ekstensi, dengan batas ukuran per file dan total per permintaan.
+- **Server dan database sewilayah:** fungsi Vercel dan database Neon sama-sama di Singapura untuk menekan latensi.
+
+## Menjalankan secara lokal
+
+Prasyarat: Node.js dan database PostgreSQL (misalnya project gratis di Neon).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/rafimhmdarif/RMA-Motors.git
+cd RMA-Motors
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buat file `.env` di root project:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+DATABASE_URL="postgresql://..."   # connection string (pooled)
+DIRECT_URL="postgresql://..."     # connection string langsung, untuk migrasi
+SESSION_SECRET="isi-string-acak-yang-panjang"
+# Opsional. Tanpa ini, foto disimpan di public/uploads
+BLOB_READ_WRITE_TOKEN=""
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Lalu jalankan:
 
-## Learn More
+```bash
+npx prisma migrate deploy
+npx tsx prisma/seed.ts   # data contoh (menghapus isi tabel yang ada!)
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Buka http://localhost:3000.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+> Catatan: perintah seed mengosongkan semua tabel sebelum mengisi data contoh. Jangan dijalankan di database yang berisi data penting.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Catatan
 
-## Deploy on Vercel
+- Foto mobil pada demo berasal dari Wikimedia Commons dengan lisensi tanpa batasan.
+- Merek dan model mobil yang tampil hanya sebagai data contoh dan tidak berafiliasi dengan produsen mana pun.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Pembuat
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Rafi Muhammad Arif** - Mahasiswa Teknik Informatika, Universitas Widyatama
+
+- GitHub: [@rafimhmdarif](https://github.com/rafimhmdarif)
+- Portofolio: https://rafi-arif.vercel.app
