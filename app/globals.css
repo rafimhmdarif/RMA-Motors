@@ -10,6 +10,19 @@ body {
 body {
   background: #f8fafc;
   color: #0f172a;
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+/* Header transparan di beranda: teks menu jadi putih di atas foto hero. */
+header[data-hero="true"] .on-hero {
+  color: #fff !important;
+}
+header[data-hero="true"] .on-hero:hover {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+header[data-hero="true"] summary.on-hero,
+header[data-hero="true"] a.on-hero-outline {
+  border-color: rgba(255, 255, 255, 0.6) !important;
 }
 
 /* Sembunyikan scrollbar pada slider tanpa menonaktifkan scroll. */

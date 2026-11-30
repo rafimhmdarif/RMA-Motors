@@ -1,8 +1,7 @@
-import { existsSync } from "fs";
-import path from "path";
 import Link from "next/link";
 import CarCard from "@/components/CarCard";
 import CarSlider from "@/components/CarSlider";
+import HeroSlider from "@/components/HeroSlider";
 import { prisma } from "@/lib/prisma";
 
 const selectClass =
@@ -59,38 +58,43 @@ export default async function Home() {
     }),
   ]);
 
-  // Foto hero opsional: taruh file bernama hero.jpg di folder public.
-  const hasHeroPhoto = existsSync(path.join(process.cwd(), "public", "hero.jpg"));
-  const heroStyle = hasHeroPhoto
-    ? {
-        backgroundImage:
-          "linear-gradient(90deg, rgba(15,23,42,0.85), rgba(15,23,42,0.35)), url(/hero.jpg)",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }
-    : undefined;
+  // Foto latar hero: foto pertama dari mobil-mobil terbaru yang tersedia (maks. 5).
+  const slides = featured
+    .filter((car) => car.images[0])
+    .slice(0, 5)
+    .map((car) => ({
+      src: car.images[0].url,
+      title: car.title,
+      href: "/cars/" + car.id,
+    }));
 
   return (
     <div>
       {/* Hero selebar layar */}
       <section
-        style={heroStyle}
-        className={`relative left-1/2 -mt-8 w-screen -translate-x-1/2 overflow-hidden pb-24 pt-16 text-white sm:pb-28 sm:pt-24 ${
-          hasHeroPhoto ? "" : "bg-gradient-to-br from-slate-900 via-blue-900 to-orange-400"
+        className={`relative left-1/2 -mt-8 flex min-h-[80vh] w-screen -translate-x-1/2 items-center overflow-hidden pb-28 pt-28 text-white sm:min-h-[88vh] ${
+          slides.length ? "bg-slate-900" : "bg-gradient-to-br from-slate-900 via-blue-900 to-sky-500"
         }`}
       >
-        <div className="mx-auto max-w-6xl px-4">
-          <h1 className="max-w-xl text-4xl font-bold leading-tight sm:text-5xl">
-            Beli Mobil Impianmu. Lebih Cepat, Lebih Mudah.
+        <HeroSlider slides={slides} />
+
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-sky-200">
+            RMA Motors &middot; Marketplace Mobil Bekas
+          </p>
+          <h1 className="mt-5 max-w-3xl font-[family-name:var(--font-display)] text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">
+            Beli mobil
+            <br />
+            <em className="font-medium text-sky-200">impianmu, lebih cepat &amp; lebih mudah.</em>
           </h1>
-          <p className="mt-4 max-w-lg text-base text-blue-100 sm:text-lg">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-blue-50/90 sm:text-lg">
             Jelajahi mobil bekas pilihan, bandingkan lewat foto dan spesifikasi, lalu pesan langsung dari satu tempat.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/cars" className="rounded-lg bg-white px-5 py-2.5 font-medium text-blue-800 hover:bg-blue-50">
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/cars" className="rounded-full bg-white px-7 py-3 font-semibold text-blue-800 shadow-lg hover:bg-blue-50">
               Cari Mobil
             </Link>
-            <Link href="/sell/new" className="rounded-lg border border-white/70 px-5 py-2.5 font-medium text-white hover:bg-white/10">
+            <Link href="/sell/new" className="rounded-full border border-white/70 px-7 py-3 font-semibold text-white backdrop-blur hover:bg-white/15">
               Jual Mobil
             </Link>
           </div>
@@ -100,7 +104,7 @@ export default async function Home() {
       {/* Kotak pencarian menumpuk di tepi bawah hero */}
       <form
         action="/cars"
-        className="relative z-10 -mt-12 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-lg sm:grid-cols-2 lg:grid-cols-5"
+        className="relative z-10 -mt-14 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:grid-cols-2 lg:grid-cols-5"
       >
         <select name="brand" defaultValue="" aria-label="Merek" className={selectClass}>
           <option value="">Merek</option>
