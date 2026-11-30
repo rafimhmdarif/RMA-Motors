@@ -59,14 +59,33 @@ export default async function Home() {
   ]);
 
   // Foto latar hero: foto pertama dari mobil-mobil terbaru yang tersedia (maks. 5).
-  const slides = featured
-    .filter((car) => car.images[0])
-    .slice(0, 5)
-    .map((car) => ({
-      src: car.images[0].url,
-      title: car.title,
-      href: "/cars/" + car.id,
-    }));
+  const slides = [
+  {
+    src: "https://phai763izercm8p1.public.blob.vercel-storage.com/supercar-1.jpg",
+    title: "Supercar 1",
+    href: "/cars",
+  },
+  {
+    src: "https://phai763izercm8p1.public.blob.vercel-storage.com/supercar-2.jpg",
+    title: "Supercar 2",
+    href: "/cars",
+  },
+  {
+    src: "https://phai763izercm8p1.public.blob.vercel-storage.com/supercar-3.jpg",
+    title: "Supercar 3",
+    href: "/cars",
+  },
+  {
+    src: "https://phai763izercm8p1.public.blob.vercel-storage.com/supercar-4.jpg",
+    title: "Supercar 4",
+    href: "/cars",
+  },
+  {
+    src: "https://phai763izercm8p1.public.blob.vercel-storage.com/supercar-5.jpg",
+    title: "Supercar 5",
+    href: "/cars",
+  },
+];
 
   return (
     <div>
